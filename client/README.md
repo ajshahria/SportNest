@@ -4,7 +4,7 @@ Book football turfs, badminton courts, swimming lanes, tennis courts, basketball
 
 - **Purpose:** players see which hours are free and book them. Owners list a facility and manage it themselves.
 - **Live URL:** _add your URL after deploying_
-- **Server repository:** _add the link_
+- **Server:** [`../server`](../server)
 
 ## Features
 
@@ -37,7 +37,7 @@ server. That keeps the login cookies first-party, so they also work in Safari, a
 
 1. Deploy the server first and note its address.
 2. In `vercel.json`, replace `YOUR-SERVER.vercel.app` with that address.
-3. Import this repository in Vercel. It detects Vite, and no environment variables are needed.
+3. Import the repository in Vercel and set the root directory to `client`. It detects Vite, and no environment variables are needed.
 4. Set `CLIENT_URL` on the server to this site's address and redeploy the server.
 
 Before you publish, put your own contact details and social links at the top of `src/components/Footer.jsx`.

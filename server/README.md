@@ -4,7 +4,7 @@ REST API for **SportNest**, a platform for booking sports facilities by the hour
 
 - **Purpose:** let players find and book turfs, courts, pool lanes and nets, and let owners manage their listings.
 - **Live site:** _add your client URL after deploying_
-- **Client repository:** _add the link_
+- **Client:** [`../client`](../client)
 
 ## Features
 
@@ -69,7 +69,7 @@ A slot is one hour, stored by its start (`"18:00"`). Dates and times follow Asia
 ## Deploy to Vercel
 
 1. In MongoDB Atlas, create a database user and allow access from anywhere (`0.0.0.0/0`), because Vercel has no fixed address.
-2. Import this repository in Vercel. It detects Express, so there is nothing to configure.
+2. Import the repository in Vercel and set the root directory to `server`. It detects Express.
 3. Add the variables from `.env.example`. `CLIENT_URL` is the address of the **client**, without a trailing slash.
 4. For Google login, add `<CLIENT_URL>/api/auth/callback/google` as an authorised redirect URI in Google Cloud Console.
 5. Put this server's address in the client's `vercel.json`.
