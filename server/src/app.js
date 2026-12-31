@@ -7,7 +7,10 @@ import { config } from "./config.js";
 import { auth } from "./lib/auth.js";
 import { ensureIndexes } from "./lib/db.js";
 import { errorHandler, notFound } from "./middleware/error-handler.js";
+import { bookingsRouter } from "./routes/bookings.js";
+import { facilitiesRouter } from "./routes/facilities.js";
 import { jwtRouter } from "./routes/jwt.js";
+import { uploadsRouter } from "./routes/uploads.js";
 
 await ensureIndexes();
 
@@ -24,6 +27,9 @@ app.use(cookieParser());
 
 app.get("/", (req, res) => res.json({ name: "SportNest API", status: "ok" }));
 app.use("/api/jwt", jwtRouter);
+app.use("/api/facilities", facilitiesRouter);
+app.use("/api/bookings", bookingsRouter);
+app.use("/api/uploads", uploadsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
