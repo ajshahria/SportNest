@@ -11,7 +11,7 @@ const steps = [
   },
   {
     title: "Turn up and play",
-    text: "The hour is held for you and you pay at the venue. Plans changed? Cancel any time before the start.",
+    text: "The hour is held for you while the owner confirms, and you pay at the venue. Plans changed? Cancel any time before the start.",
   },
 ];
 

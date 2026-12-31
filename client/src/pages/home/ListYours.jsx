@@ -8,7 +8,7 @@ export function ListYours() {
           <h2 className="heading">Run a facility? Fill its empty hours.</h2>
           <p className="mt-3 text-lg text-white/80">
             Add your court with a photo, a price and the hours you're open. Players can book it as
-            soon as you save.
+            soon as you save, and you accept or decline each booking.
           </p>
         </div>
         <Link to="/add-facility" className="btn btn-primary">

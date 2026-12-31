@@ -38,7 +38,8 @@ export default function Privacy() {
             </li>
             <li>
               <strong className="text-ink">Your bookings:</strong> the facility, date, hours, price
-              and whether you cancelled.
+              and status. The facility's owner can see these, along with your name and email
+              address.
             </li>
             <li>
               <strong className="text-ink">Facilities you list:</strong> the details and photo you

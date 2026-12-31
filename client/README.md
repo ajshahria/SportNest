@@ -13,6 +13,7 @@ Book football turfs, badminton courts, swimming lanes, tennis courts, basketball
 - **Live availability.** Free, booked and past hours for any date, with bookings of several hours in a row
 - **My bookings** with cancellation up to the start time
 - **List your own facility** with an image upload, price, capacity and opening hours, then update or delete it
+- **Booking requests.** Owners see who booked, then accept or decline. The hour stays held until they answer
 - **Accounts** with email and password or Google. Private pages survive a reload, and login returns you to where you were
 - **Light and dark theme**, and motion that respects the reduced-motion setting
 - Works on phones, tablets and desktops, and with a keyboard

@@ -13,9 +13,10 @@ REST API for **SportNest**, a platform for booking sports facilities by the hour
 - Facility CRUD. Only the owner can update or delete a listing
 - Search by name (`$regex`) and filter by sport (`$in`)
 - Bookings priced on the server, with live availability for every hour
+- Owners accept or decline bookings at their own facilities. Declining frees the hour
 - No double bookings: a unique database index rejects a second booking of the same hour, even when two arrive together
 - Image uploads forwarded to imgbb, so the key never reaches the browser
-- 59 automated tests against a real MongoDB
+- 77 automated tests against a real MongoDB
 
 ## Run it locally
 
@@ -54,6 +55,8 @@ Run the tests with `npm test`.
 | `PUT` `DELETE` | `/api/facilities/:id` | token, owner only |
 | `GET` `POST` | `/api/bookings` | token, own bookings |
 | `PATCH` | `/api/bookings/:id/cancel` | token, own bookings, before the start |
+| `GET` | `/api/bookings/received` | token, bookings at your own facilities |
+| `PATCH` | `/api/bookings/:id/confirm`, `/api/bookings/:id/decline` | token, facility owner only, before the start |
 | `POST` | `/api/uploads` | token, JPG, PNG or WebP up to 4 MB |
 
 ## Database
@@ -63,6 +66,9 @@ Run the tests with `npm test`.
 
 **bookings:** `facility_id`, `facility_name`, `facility_type`, `facility_image`, `facility_location`, `user_email`,
 `booking_date`, `time_slot`, `slots`, `hours`, `total_price`, `status`, `created_at`
+
+A booking is `pending` until the owner makes it `confirmed` or `declined`, and the player can make it `cancelled`. Pending
+and confirmed bookings hold their hours. A booking the owner never answers still goes ahead.
 
 A slot is one hour, stored by its start (`"18:00"`). Dates and times follow Asia/Dhaka.
 

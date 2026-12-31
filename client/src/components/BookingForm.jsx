@@ -49,7 +49,7 @@ export function BookingForm({ facility }) {
       { facility_id: facility._id, booking_date: date, start, hours: bookedHours },
       {
         onSuccess: () => {
-          toast.success(`${facility.name} is booked. See you there.`);
+          toast.success(`Your request to ${facility.name} is sent. The time is held for you.`);
           navigate("/my-bookings");
         },
         onError: (err) => toast.error(err.message),

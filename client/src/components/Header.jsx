@@ -16,6 +16,8 @@ const privateLinks = [
   { to: "/add-facility", label: "Add Facility" },
   { to: "/manage-facilities", label: "Manage My Facilities" },
 ];
+// The main bar is full, so this one is only in the account menu.
+const accountLinks = [...privateLinks, { to: "/booking-requests", label: "Booking Requests" }];
 const navLinks = [...publicLinks, ...privateLinks];
 
 export function Header() {
@@ -159,7 +161,7 @@ function ProfileMenu({ user }) {
             <p className="truncate text-sm text-muted">{user.email}</p>
           </div>
           <ul className="py-1.5">
-            {privateLinks.map(({ to, label }) => (
+            {accountLinks.map(({ to, label }) => (
               <li key={to}>
                 <Link to={to} className={itemClass}>
                   {label}

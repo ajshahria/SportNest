@@ -27,6 +27,7 @@ export const router = createBrowserRouter([
           { path: "my-bookings", lazy: page(() => import("./pages/MyBookings.jsx")) },
           { path: "add-facility", lazy: page(() => import("./pages/AddFacility.jsx")) },
           { path: "manage-facilities", lazy: page(() => import("./pages/ManageFacilities.jsx")) },
+          { path: "booking-requests", lazy: page(() => import("./pages/BookingRequests.jsx")) },
           {
             path: "manage-facilities/:id/edit",
             lazy: page(() => import("./pages/EditFacility.jsx")),

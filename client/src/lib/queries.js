@@ -36,6 +36,13 @@ export const useAvailability = (id, date) =>
 export const useMyBookings = () =>
   useQuery({ queryKey: [PRIVATE, "bookings"], queryFn: () => api("/bookings") });
 
+export const useReceivedBookings = () =>
+  useQuery({
+    queryKey: [PRIVATE, "received-bookings"],
+    queryFn: () => api("/bookings/received"),
+    staleTime: 0,
+  });
+
 // Any change can affect lists, counts and free hours, so everything refetches.
 const refreshAll = () => queryClient.invalidateQueries();
 
@@ -64,6 +71,13 @@ export const useCreateBooking = () =>
 export const useCancelBooking = () =>
   useMutation({
     mutationFn: (id) => api(`/bookings/${id}/cancel`, { method: "PATCH" }),
+    onSettled: refreshAll,
+  });
+
+/** `decision` is "confirm" or "decline". */
+export const useAnswerBooking = () =>
+  useMutation({
+    mutationFn: ({ id, decision }) => api(`/bookings/${id}/${decision}`, { method: "PATCH" }),
     onSettled: refreshAll,
   });
 

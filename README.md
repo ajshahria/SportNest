@@ -20,6 +20,7 @@ Players see which hours are free and book them in a few clicks. Owners list thei
 **For owners**
 - List a facility with a photo, price, capacity and opening hours
 - Update or delete it. Only the owner can
+- See who booked, then accept or decline each request
 
 **For everyone**
 - Log in with email and password or with Google

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { bookings, facilities } from "../lib/db.js";
+import { ACTIVE_STATUSES, bookings, facilities } from "../lib/db.js";
 import { HttpError } from "../lib/http-error.js";
 import { bookingSchema, toObjectId } from "../lib/schemas.js";
 import { hasStarted, slotsFrom, timeRange } from "../lib/slots.js";
@@ -16,6 +16,31 @@ bookingsRouter.get("/", async (req, res) => {
     .sort({ booking_date: -1, time_slot: -1 })
     .toArray();
   res.json(mine);
+});
+
+// Bookings at the facilities I own, with the name of whoever booked.
+bookingsRouter.get("/received", async (req, res) => {
+  const mine = await facilities
+    .find({ owner_email: req.userEmail }, { projection: { _id: 1 } })
+    .toArray();
+  const received = await bookings
+    .aggregate([
+      { $match: { facility_id: { $in: mine.map(({ _id }) => _id) } } },
+      { $sort: { booking_date: -1, time_slot: -1 } },
+      {
+        $lookup: {
+          from: "user",
+          localField: "user_email",
+          foreignField: "email",
+          pipeline: [{ $project: { _id: 0, name: 1 } }],
+          as: "player",
+        },
+      },
+      { $set: { user_name: { $ifNull: [{ $first: "$player.name" }, "$user_email"] } } },
+      { $unset: "player" },
+    ])
+    .toArray();
+  res.json(received);
 });
 
 bookingsRouter.post("/", async (req, res) => {
@@ -69,12 +94,40 @@ bookingsRouter.patch("/:id/cancel", async (req, res) => {
 
   // Matching on the status makes a double click cancel, and count, only once.
   const cancelled = await bookings.findOneAndUpdate(
-    { ...mine, status: "pending" },
+    { ...mine, status: { $in: ACTIVE_STATUSES } },
     { $set: { status: "cancelled" } },
     { returnDocument: "after" },
   );
-  if (!cancelled) throw new HttpError(400, "This booking is already cancelled.");
+  if (!cancelled) throw new HttpError(400, "This booking is no longer active.");
   await facilities.updateOne({ _id: booking.facility_id }, { $inc: { booking_count: -1 } });
 
   res.json(cancelled);
 });
+
+// The facility's owner answers a waiting booking.
+const answer = (status) => async (req, res) => {
+  const _id = toObjectId(req.params.id, "Booking");
+  const booking = await bookings.findOne({ _id });
+  const isMine =
+    booking && (await facilities.findOne({ _id: booking.facility_id, owner_email: req.userEmail }));
+  if (!isMine) throw new HttpError(404, "Booking not found.");
+  if (hasStarted(booking.booking_date, booking.slots[0])) {
+    throw new HttpError(400, "This booking has already started, so it can't be changed.");
+  }
+
+  // Matching on the status means a cancellation or another answer can't be overwritten.
+  const answered = await bookings.findOneAndUpdate(
+    { _id, status: "pending" },
+    { $set: { status } },
+    { returnDocument: "after" },
+  );
+  if (!answered) throw new HttpError(400, "This booking is no longer waiting for an answer.");
+  if (status === "declined") {
+    await facilities.updateOne({ _id: booking.facility_id }, { $inc: { booking_count: -1 } });
+  }
+
+  res.json(answered);
+};
+
+bookingsRouter.patch("/:id/confirm", answer("confirmed"));
+bookingsRouter.patch("/:id/decline", answer("declined"));

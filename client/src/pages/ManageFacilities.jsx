@@ -33,9 +33,14 @@ export default function ManageFacilities() {
             Update details and hours, or take a listing down.
           </p>
         </div>
-        <Link to="/add-facility" className="btn btn-primary">
-          Add facility
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/booking-requests" className="btn btn-outline">
+            Booking requests
+          </Link>
+          <Link to="/add-facility" className="btn btn-primary">
+            Add facility
+          </Link>
+        </div>
       </div>
 
       {isPending ? (

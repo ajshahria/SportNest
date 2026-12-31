@@ -9,6 +9,9 @@ export const db = client.db();
 export const facilities = db.collection("facilities");
 export const bookings = db.collection("bookings");
 
+/** Bookings that hold their hours: waiting for the owner, or accepted. */
+export const ACTIVE_STATUSES = ["pending", "confirmed"];
+
 export async function ensureIndexes() {
   await Promise.all([
     facilities.createIndex({ facility_type: 1 }),
@@ -19,10 +22,20 @@ export async function ensureIndexes() {
     bookings.createIndex(
       { facility_id: 1, booking_date: 1, slots: 1 },
       {
-        name: "no_double_booking",
+        name: "one_active_booking_per_hour",
         unique: true,
-        partialFilterExpression: { status: "pending" },
+        partialFilterExpression: { status: { $in: ACTIVE_STATUSES } },
       },
     ),
   ]);
+
+  // The first version of that index only covered waiting bookings. It goes last,
+  // so the hours are never left unprotected.
+  const indexes = await bookings.indexes();
+  if (indexes.some(({ name }) => name === "no_double_booking")) {
+    await bookings.dropIndex("no_double_booking").catch((err) => {
+      // Another instance starting at the same time may have dropped it already.
+      if (err.codeName !== "IndexNotFound") throw err;
+    });
+  }
 }

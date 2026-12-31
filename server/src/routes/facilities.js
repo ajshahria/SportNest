@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { bookings, facilities } from "../lib/db.js";
+import { ACTIVE_STATUSES, bookings, facilities } from "../lib/db.js";
 import { HttpError } from "../lib/http-error.js";
 import { dateSchema, facilitySchema, toObjectId } from "../lib/schemas.js";
 import { hasStarted, venueNow } from "../lib/slots.js";
@@ -78,7 +78,7 @@ facilitiesRouter.get("/:id/availability", async (req, res) => {
   const taken = await bookings.distinct("slots", {
     facility_id: facility._id,
     booking_date: date,
-    status: "pending",
+    status: { $in: ACTIVE_STATUSES },
   });
 
   res.json(
@@ -120,7 +120,7 @@ facilitiesRouter.delete("/:id", async (req, res) => {
   await bookings.updateMany(
     {
       facility_id: _id,
-      status: "pending",
+      status: { $in: ACTIVE_STATUSES },
       $or: [
         { booking_date: { $gt: now.date } },
         { booking_date: now.date, "slots.0": { $gt: now.time } },
