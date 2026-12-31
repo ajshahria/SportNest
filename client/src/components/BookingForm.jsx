@@ -5,6 +5,8 @@ import { formatHour, formatPrice, formatTimeSlot, plural } from "../lib/format.j
 import { useAvailability, useCreateBooking } from "../lib/queries.js";
 import { freeHoursFrom, timeRange } from "../lib/slots.js";
 import { venueNow } from "../lib/venue-time.js";
+import { useAuth } from "./AuthProvider.jsx";
+import { DemoBookingNotice } from "./DemoBookingNotice.jsx";
 import { Field } from "./Field.jsx";
 import { LoadError } from "./Message.jsx";
 import { Spinner } from "./Spinner.jsx";
@@ -16,6 +18,12 @@ const legend = [
 ];
 
 export function BookingForm({ facility }) {
+  const { isDemo } = useAuth();
+  if (isDemo && !facility.demo_user) return <DemoBookingNotice />;
+  return <SlotForm facility={facility} />;
+}
+
+function SlotForm({ facility }) {
   const navigate = useNavigate();
   const today = venueNow().date;
   const [date, setDate] = useState(today);

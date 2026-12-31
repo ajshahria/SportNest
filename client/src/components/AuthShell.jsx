@@ -1,5 +1,6 @@
 import { sportByType } from "../lib/sports.js";
 import { CourtPlan } from "./CourtPlan.jsx";
+import { DemoButton } from "./DemoButton.jsx";
 import { GoogleButton } from "./GoogleButton.jsx";
 
 /** Shared frame of the login and register pages. */
@@ -15,6 +16,11 @@ export function AuthShell({ title, intro, sport, redirect, children, footer }) {
           or
         </div>
         <GoogleButton redirect={redirect} />
+        <DemoButton className="btn-outline mt-3 w-full" />
+        <p className="mt-2 text-sm text-muted">
+          Just looking? The demo opens a private account with sample bookings to answer. No sign-up,
+          and it's deleted after 24 hours.
+        </p>
         <p className="mt-6 text-muted">{footer}</p>
       </div>
       <div

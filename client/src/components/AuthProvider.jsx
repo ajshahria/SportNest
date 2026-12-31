@@ -1,5 +1,5 @@
 import { createContext, use, useEffect, useState } from "react";
-import { dropToken, renewToken } from "../lib/api.js";
+import { api, dropToken, renewToken } from "../lib/api.js";
 import { authClient } from "../lib/auth-client.js";
 import { PRIVATE, queryClient } from "../lib/query-client.js";
 
@@ -29,6 +29,11 @@ export function AuthProvider({ children }) {
     };
   }, [userId]);
 
+  async function startDemo() {
+    await api("/demo", { method: "POST" });
+    await refetch(); // Picks up the new session.
+  }
+
   async function logOut() {
     await dropToken();
     const result = await authClient.signOut();
@@ -38,9 +43,11 @@ export function AuthProvider({ children }) {
 
   const value = {
     user,
+    isDemo: Boolean(user?.demo_expires_at),
     isLoading: isPending || (Boolean(userId) && tokenFor !== userId),
     error: user ? null : error,
     retry: refetch,
+    startDemo,
     logOut,
   };
   return <AuthContext value={value}>{children}</AuthContext>;

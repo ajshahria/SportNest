@@ -58,6 +58,19 @@ export default function Privacy() {
           </p>
         </Section>
 
+        <Section title="If you try the demo">
+          <p>
+            The demo makes an account with a made-up name and email address, filled with sample
+            facilities and bookings. We store what you add to it, along with your IP address and
+            browser type, as for any login. Other visitors can't see it, and all of it is deleted
+            automatically 24 hours after you start.
+          </p>
+          <p>
+            To stop misuse, we also count how many demos start from each IP address. That count is
+            deleted within about an hour.
+          </p>
+        </Section>
+
         <Section title="How we use it">
           <p>
             We use your details to log you in, hold your bookings and let you manage the facilities
