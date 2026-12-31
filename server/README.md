@@ -89,6 +89,7 @@ Demo accounts can't book real venues or upload images.
 3. Add the variables from `.env.example`. `CLIENT_URL` is the address of the **client**, without a trailing slash.
 4. For Google login, add `<CLIENT_URL>/api/auth/callback/google` as an authorised redirect URI in Google Cloud Console.
 5. Put this server's address in the client's `vercel.json`.
+6. `regions` in `vercel.json` runs the API in Mumbai (`bom1`), next to the database. If your database is elsewhere, change it to match.
 
 ## NPM packages
 
