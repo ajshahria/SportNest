@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="description"
+      content="Book football turfs, badminton courts, swimming lanes, tennis courts and more across Dhaka, by the hour."
+    />
+    <meta property="og:title" content="SportNest" />
+    <meta property="og:description" content="Book sports facilities across Dhaka, by the hour." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#f2f4f1" />
+    <script>
+      // Set the theme before the first paint so the page doesn't flash.
+      document.documentElement.dataset.theme =
+        localStorage.getItem("theme") ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

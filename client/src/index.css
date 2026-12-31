@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --ground: #f2f4f1;
+  --panel: #ffffff;
+  --ink: #15211b;
+  --muted: #54625a;
+  --line: #d5dbd5;
+  --field-line: #87958c;
+  --flag: #d8371d;
+  --flag-hover: #b82c15;
+  --flag-text: #bd2e16;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0f1613;
+  --panel: #18211d;
+  --ink: #edf2ee;
+  --muted: #9caaa2;
+  --line: #2c3832;
+  --field-line: #6b7a72;
+  --flag-hover: #ee4c30;
+  --flag-text: #ff8468;
+}
+
+@theme inline {
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field-line: var(--field-line);
+  --color-flag: var(--flag);
+  --color-flag-hover: var(--flag-hover);
+  --color-flag-text: var(--flag-text);
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-ground font-sans text-ink antialiased;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--flag);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--flag);
+    color: white;
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+  .heading {
+    font-stretch: 125%;
+    @apply text-[clamp(1.6rem,1.1rem+1.8vw,2.5rem)] leading-[1.08] font-extrabold tracking-[-0.025em] text-balance;
+  }
+  .subheading {
+    font-stretch: 112%;
+    @apply text-lg leading-snug font-bold tracking-[-0.01em];
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded px-5 text-[0.95rem] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-flag text-white hover:bg-flag-hover disabled:hover:bg-flag;
+  }
+  .btn-outline {
+    @apply border border-field-line bg-panel text-ink hover:border-ink;
+  }
+  .input {
+    @apply min-h-11 w-full rounded border border-field-line bg-panel px-3 py-2 text-base text-ink placeholder:text-muted aria-invalid:border-flag;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
