@@ -1,11 +1,9 @@
 import { Router } from "express";
-import { ACTIVE_STATUSES, bookings, facilities } from "../lib/db.js";
+import { ACTIVE_STATUSES, DUPLICATE_KEY, bookings, facilities } from "../lib/db.js";
 import { HttpError } from "../lib/http-error.js";
 import { bookingSchema, toObjectId } from "../lib/schemas.js";
 import { hasStarted, slotsFrom, timeRange } from "../lib/slots.js";
 import { verifyToken } from "../middleware/verify-token.js";
-
-const DUPLICATE_KEY = 11000;
 
 export const bookingsRouter = Router();
 bookingsRouter.use(verifyToken);

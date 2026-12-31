@@ -1,6 +1,7 @@
 import { Router } from "express";
-import { ACTIVE_STATUSES, bookings, facilities } from "../lib/db.js";
+import { ACTIVE_STATUSES, bookings, facilities, reviews } from "../lib/db.js";
 import { HttpError } from "../lib/http-error.js";
+import { withRatings } from "../lib/ratings.js";
 import { dateSchema, facilitySchema, toObjectId } from "../lib/schemas.js";
 import { hasStarted, venueNow } from "../lib/slots.js";
 import { verifyToken } from "../middleware/verify-token.js";
@@ -8,6 +9,12 @@ import { verifyToken } from "../middleware/verify-token.js";
 export const facilitiesRouter = Router();
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function firstName(name) {
+  const [first] = (name ?? "").trim().split(/\s+/);
+  // Some people type their email address as their name.
+  return first && !first.includes("@") ? first : "A player";
+}
 
 async function findFacility(id) {
   const facility = await facilities.findOne({ _id: toObjectId(id, "Facility") });
@@ -41,7 +48,7 @@ facilitiesRouter.get("/", async (req, res) => {
   } else {
     cursor.sort({ _id: -1 });
   }
-  res.json(await cursor.toArray());
+  res.json(await withRatings(await cursor.toArray()));
 });
 
 facilitiesRouter.get("/sports", async (req, res) => {
@@ -69,7 +76,32 @@ facilitiesRouter.get("/mine", async (req, res) => {
 });
 
 facilitiesRouter.get("/:id", async (req, res) => {
-  res.json(await findFacility(req.params.id));
+  const [facility] = await withRatings([await findFacility(req.params.id)]);
+  res.json(facility);
+});
+
+// Newest first. Reviewers go by their first name, and their email address stays private.
+facilitiesRouter.get("/:id/reviews", async (req, res) => {
+  const { _id } = await findFacility(req.params.id);
+  const list = await reviews
+    .aggregate([
+      { $match: { facility_id: _id } },
+      { $sort: { created_at: -1, _id: -1 } },
+      {
+        $lookup: {
+          from: "user",
+          localField: "user_email",
+          foreignField: "email",
+          pipeline: [{ $project: { _id: 0, name: 1 } }],
+          as: "player",
+        },
+      },
+      {
+        $project: { rating: 1, comment: 1, created_at: 1, name: { $first: "$player.name" } },
+      },
+    ])
+    .toArray();
+  res.json(list.map((review) => ({ ...review, name: firstName(review.name) })));
 });
 
 facilitiesRouter.get("/:id/availability", async (req, res) => {
@@ -114,6 +146,7 @@ facilitiesRouter.put("/:id", async (req, res) => {
 facilitiesRouter.delete("/:id", async (req, res) => {
   const { _id } = await findOwnFacility(req.params.id, req.userEmail);
   await facilities.deleteOne({ _id });
+  await reviews.deleteMany({ facility_id: _id });
 
   // Nobody should turn up to a venue that is gone.
   const now = venueNow();

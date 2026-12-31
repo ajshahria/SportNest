@@ -32,3 +32,6 @@ export function hasStarted(date, start) {
   const now = venueNow();
   return date < now.date || (date === now.date && start <= now.time);
 }
+
+/** A booking has ended once its last hour is over. */
+export const hasEnded = (date, slots) => hasStarted(date, toTime(toHour(slots.at(-1)) + 1));

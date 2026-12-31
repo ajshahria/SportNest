@@ -49,6 +49,19 @@ export const bookingSchema = z.object({
     .max(24, "Book at most one day."),
 });
 
+export const reviewSchema = z.object({
+  rating: z.literal([1, 2, 3, 4, 5], "Choose from 1 to 5 stars."),
+  comment: z
+    .string("Your comment must be text.")
+    .trim()
+    .max(500, "Your comment can have at most 500 characters.")
+    .default(""),
+});
+
+export const newReviewSchema = reviewSchema.extend({
+  booking_id: z.string("Choose a booking to review."),
+});
+
 /** Turns an id from a URL or body into an ObjectId, or answers 404. */
 export function toObjectId(id, what) {
   if (!ObjectId.isValid(id)) throw new HttpError(404, `${what} not found.`);

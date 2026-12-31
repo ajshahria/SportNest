@@ -10,6 +10,7 @@ import { errorHandler, notFound } from "./middleware/error-handler.js";
 import { bookingsRouter } from "./routes/bookings.js";
 import { facilitiesRouter } from "./routes/facilities.js";
 import { jwtRouter } from "./routes/jwt.js";
+import { reviewsRouter } from "./routes/reviews.js";
 import { uploadsRouter } from "./routes/uploads.js";
 
 await ensureIndexes();
@@ -29,6 +30,7 @@ app.get("/", (req, res) => res.json({ name: "SportNest API", status: "ok" }));
 app.use("/api/jwt", jwtRouter);
 app.use("/api/facilities", facilitiesRouter);
 app.use("/api/bookings", bookingsRouter);
+app.use("/api/reviews", reviewsRouter);
 app.use("/api/uploads", uploadsRouter);
 
 app.use(notFound);

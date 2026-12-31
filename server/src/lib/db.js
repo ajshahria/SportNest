@@ -8,6 +8,10 @@ export const db = client.db();
 
 export const facilities = db.collection("facilities");
 export const bookings = db.collection("bookings");
+export const reviews = db.collection("reviews");
+
+/** The code MongoDB gives an insert that a unique index turned away. */
+export const DUPLICATE_KEY = 11000;
 
 /** Bookings that hold their hours: waiting for the owner, or accepted. */
 export const ACTIVE_STATUSES = ["pending", "confirmed"];
@@ -27,6 +31,8 @@ export async function ensureIndexes() {
         partialFilterExpression: { status: { $in: ACTIVE_STATUSES } },
       },
     ),
+    // One review per player and facility, so a regular counts once in the average.
+    reviews.createIndex({ facility_id: 1, user_email: 1 }, { unique: true }),
   ]);
 
   // The first version of that index only covered waiting bookings. It goes last,
