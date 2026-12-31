@@ -3,7 +3,7 @@
 REST API for **SportNest**, a platform for booking sports facilities by the hour.
 
 - **Purpose:** let players find and book turfs, courts, pool lanes and nets, and let owners manage their listings.
-- **Live site:** _add your client URL after deploying_
+- **Live site:** https://sportnest-dhaka.vercel.app
 - **Client:** [`../client`](../client)
 
 ## Features
@@ -15,7 +15,7 @@ REST API for **SportNest**, a platform for booking sports facilities by the hour
 - Bookings priced on the server, with live availability for every hour
 - No double bookings: a unique database index rejects a second booking of the same hour, even when two arrive together
 - Image uploads forwarded to imgbb, so the key never reaches the browser
-- 57 automated tests against a real MongoDB
+- 59 automated tests against a real MongoDB
 
 ## Run it locally
 
