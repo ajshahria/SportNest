@@ -88,7 +88,10 @@ export function Footer() {
         </address>
       </div>
       <p className="border-t border-line py-5 text-center text-sm text-muted">
-        © {new Date().getFullYear()} SportNest. All rights reserved.
+        © {new Date().getFullYear()} SportNest. All rights reserved.{" "}
+        <Link to="/privacy" className="ml-2 inline-block py-1 underline hover:text-ink">
+          Privacy policy
+        </Link>
       </p>
     </footer>
   );

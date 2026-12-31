@@ -19,6 +19,7 @@ export const router = createBrowserRouter([
       { path: "facilities", lazy: page(() => import("./pages/Facilities.jsx")) },
       { path: "login", lazy: page(() => import("./pages/Login.jsx")) },
       { path: "register", lazy: page(() => import("./pages/Register.jsx")) },
+      { path: "privacy", lazy: page(() => import("./pages/Privacy.jsx")) },
       {
         Component: PrivateRoute,
         children: [
