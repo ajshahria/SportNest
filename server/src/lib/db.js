@@ -34,7 +34,7 @@ export async function ensureIndexes() {
     ),
     // MongoDB deletes a document once the date in this field has passed. Only demo
     // data has the field, so nothing else can ever be deleted this way.
-    ...["user", "session", "facilities", "bookings"].map((name) =>
+    ...["user", "session", "facilities", "bookings", "reviews"].map((name) =>
       db.collection(name).createIndex({ demo_expires_at: 1 }, { expireAfterSeconds: 0 }),
     ),
     demoLimits.createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 }),

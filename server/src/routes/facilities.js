@@ -90,7 +90,7 @@ facilitiesRouter.get("/:id", async (req, res) => {
 
 // Newest first. Reviewers go by their first name, and their email address stays private.
 facilitiesRouter.get("/:id/reviews", async (req, res) => {
-  const { _id } = await findFacility(req.params.id);
+  const { _id } = await findFacility(req.params.id, req.userEmail);
   const list = await reviews
     .aggregate([
       { $match: { facility_id: _id } },

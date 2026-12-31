@@ -18,6 +18,7 @@ Players see which hours are free and book them in a few clicks. Owners list thei
 - Search by name and filter by one or more sports
 - See free, booked and past hours for any date, and book several hours in a row
 - View bookings and cancel any time before the start
+- Rate a place from 1 to 5 stars after playing there, and edit or delete the review
 
 **For owners**
 - List a facility with a photo, price, capacity and opening hours
@@ -60,7 +61,7 @@ SportNest/
 │   ├── src/
 │   │   ├── lib/             Database, login, validation, time slots
 │   │   ├── middleware/      Token check and error handling
-│   │   ├── routes/          Facilities, bookings, uploads, JWT
+│   │   ├── routes/          Facilities, bookings, reviews, demo, uploads, JWT
 │   │   ├── app.js           The Express app
 │   │   ├── config.js        Reads the environment variables
 │   │   └── index.js         Starts the server locally
@@ -78,6 +79,7 @@ Browser ──> client address ──/api──> Express API ──> MongoDB
 
 - **No double bookings.** A unique database index rejects a second booking of the same hour, even when two people book at once.
 - **Safe login.** The API token is in an HTTPOnly cookie that scripts on the page can't read. The browser only talks to the client's address, so login also works in browsers that block third-party cookies.
+- **Honest ratings.** Only players whose booking has ended can leave a review, once per facility. Averages are counted from the reviews on every read.
 - **Prices come from the server,** so they can't be changed in the browser.
 
 ## Run it locally

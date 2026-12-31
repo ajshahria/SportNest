@@ -16,7 +16,7 @@ REST API for **SportNest**, a platform for booking sports facilities by the hour
 - Owners accept or decline bookings at their own facilities. Declining frees the hour
 - No double bookings: a unique database index rejects a second booking of the same hour, even when two arrive together
 - Image uploads forwarded to imgbb, so the key never reaches the browser
-- 77 automated tests against a real MongoDB
+- 152 automated tests against a real MongoDB
 
 ## Run it locally
 
@@ -57,6 +57,10 @@ Run the tests with `npm test`.
 | `PATCH` | `/api/bookings/:id/cancel` | token, own bookings, before the start |
 | `GET` | `/api/bookings/received` | token, bookings at your own facilities |
 | `PATCH` | `/api/bookings/:id/confirm`, `/api/bookings/:id/decline` | token, facility owner only, before the start |
+| `GET` | `/api/facilities/:id/reviews` | token, first names only |
+| `GET` | `/api/reviews/mine` | token, your finished games and the reviews you left |
+| `POST` | `/api/reviews` | token, your own finished booking, once per facility |
+| `PUT` `DELETE` | `/api/reviews/:id` | token, your own review |
 | `POST` | `/api/uploads` | token, JPG, PNG or WebP up to 4 MB |
 
 ## Database
@@ -67,13 +71,15 @@ Run the tests with `npm test`.
 **bookings:** `facility_id`, `facility_name`, `facility_type`, `facility_image`, `facility_location`, `user_email`,
 `booking_date`, `time_slot`, `slots`, `hours`, `total_price`, `status`, `created_at`
 
+**reviews:** `facility_id`, `user_email`, `rating`, `comment`, `created_at`. One per player and facility.
+
 A booking is `pending` until the owner makes it `confirmed` or `declined`, and the player can make it `cancelled`. Pending
 and confirmed bookings hold their hours. A booking the owner never answers still goes ahead.
 
 A slot is one hour, stored by its start (`"18:00"`). Dates and times follow Asia/Dhaka.
 
 **Demo accounts:** `POST /api/demo` creates one. Everything it owns carries `demo_expires_at`, which MongoDB TTL
-indexes use to delete it, and its facilities and bookings also carry `demo_user`, which hides them from everyone else.
+indexes use to delete it, and its facilities, bookings and reviews also carry `demo_user`, which hides them from everyone else.
 Demo accounts can't book real venues or upload images.
 
 ## Deploy to Vercel

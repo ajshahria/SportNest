@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { config } from "../src/config.js";
-import { bookings, client, db, facilities } from "../src/lib/db.js";
+import { bookings, client, db, facilities, reviews } from "../src/lib/db.js";
 import { venueNow } from "../src/lib/slots.js";
 import { app, clearDatabase, logIn, request, signUp, userAgent } from "./helpers.js";
 import { dayFromNow, facilityInput } from "./fixtures.js";
@@ -195,6 +195,42 @@ describe("demo data stays private", () => {
   });
 });
 
+describe("reviews in a demo", () => {
+  const reviewable = async (agent) => (await agent.get("/api/reviews/mine").expect(200)).body;
+
+  it("lets the visitor review their past game and see the result", async () => {
+    const demo = await demoAgent();
+    const [{ booking_id }] = await reviewable(demo);
+    const { body } = await demo.post("/api/reviews").send({ booking_id, rating: 5 }).expect(201);
+
+    const facility = (await demo.get(`/api/facilities/${body.facility_id}`).expect(200)).body;
+    expect(facility).toMatchObject({ average_rating: 5, review_count: 1 });
+    const listed = await demo.get(`/api/facilities/${body.facility_id}/reviews`).expect(200);
+    expect(listed.body).toMatchObject([{ rating: 5, name: "Demo" }]);
+    expect((await reviewable(demo))[0].review).toMatchObject({ rating: 5 });
+  });
+
+  it("hides them from everyone else", async () => {
+    await demoAgent();
+    const ids = await facilities.distinct("_id");
+    for (const other of [await userAgent("real@test.dev"), await demoAgent()]) {
+      for (const id of ids) await other.get(`/api/facilities/${id}/reviews`).expect(404);
+    }
+  });
+
+  it("can't be written by someone who registers a made-up player's email", async () => {
+    await demoAgent();
+    const { _id, user_email } = await bookings.findOne({
+      user_name: { $exists: true },
+      booking_date: { $lt: venueNow().date },
+    });
+    const impostor = await userAgent(user_email);
+    expect(await reviewable(impostor)).toEqual([]);
+    await impostor.post("/api/reviews").send({ booking_id: _id, rating: 1 }).expect(404);
+    expect(await reviews.countDocuments()).toBe(0);
+  });
+});
+
 describe("what a demo account can't do", () => {
   it("hold hours at a real facility", async () => {
     const { facility } = await realFacility();
@@ -257,7 +293,7 @@ it("still protects hours at demo facilities from double booking", async () => {
 });
 
 describe("clean-up", () => {
-  const collections = ["user", "session", "account", "facilities", "bookings"];
+  const collections = ["user", "session", "account", "facilities", "bookings", "reviews"];
   const snapshot = async (filter = {}) =>
     Object.fromEntries(
       await Promise.all(
@@ -279,12 +315,16 @@ describe("clean-up", () => {
     await bookings.updateMany({}, { $set: { created_at: longAgo, booking_date: "2001-01-01" } });
     await facilities.updateMany({}, { $set: { created_at: longAgo } });
     await db.collection("session").updateMany({}, { $set: { expiresAt: longAgo } });
+    const played = await bookings.findOne({ user_email: "player@test.dev" });
+    await player.post("/api/reviews").send({ booking_id: played._id, rating: 4 }).expect(201);
     const real = await snapshot();
 
     const expired = await demoAgent();
     await expired.post("/api/facilities").send(facilityInput()).expect(201);
     const [own] = await mine(expired);
     await book(expired, own._id).expect(201);
+    const [{ booking_id }] = (await expired.get("/api/reviews/mine").expect(200)).body;
+    await expired.post("/api/reviews").send({ booking_id, rating: 5 }).expect(201);
     const isDemo = { demo_expires_at: { $exists: true } };
     const demoBefore = await snapshot(isDemo);
     // Nothing the demo made may lack the marker, or it would stay for ever.
