@@ -3,6 +3,7 @@ import { useId } from "react";
 import { toast } from "sonner";
 import { useUploadImage } from "../lib/queries.js";
 import { isWebAddress } from "../lib/validate.js";
+import { useAuth } from "./AuthProvider.jsx";
 import { FacilityImage } from "./FacilityImage.jsx";
 import { Field } from "./Field.jsx";
 
@@ -10,6 +11,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
 
 /** Upload a file, or paste a link. Either way the form stores an image address. */
 export function ImageField({ value, onChange, inputRef, type, error }) {
+  const { isDemo } = useAuth();
   const fileId = useId();
   const upload = useUploadImage();
 
@@ -39,25 +41,31 @@ export function ImageField({ value, onChange, inputRef, type, error }) {
         className="aspect-3/2 w-full rounded"
       />
       <div className="grid content-start gap-4">
-        <div>
-          <input
-            id={fileId}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={handleFile}
-            disabled={upload.isPending}
-            className="peer sr-only"
-          />
-          <label
-            htmlFor={fileId}
-            className="btn btn-outline cursor-pointer peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-flag"
-          >
-            <ImageUp size={18} aria-hidden="true" />
-            {upload.isPending ? "Uploading…" : "Upload an image"}
-          </label>
-          <p className="mt-1.5 text-sm text-muted">JPG, PNG or WebP, up to 4 MB.</p>
-        </div>
-        <Field label="Or paste an image link" error={error}>
+        {isDemo ? (
+          <p className="text-muted">
+            Demo accounts can't upload images. Paste an image link instead.
+          </p>
+        ) : (
+          <div>
+            <input
+              id={fileId}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleFile}
+              disabled={upload.isPending}
+              className="peer sr-only"
+            />
+            <label
+              htmlFor={fileId}
+              className="btn btn-outline cursor-pointer peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-flag"
+            >
+              <ImageUp size={18} aria-hidden="true" />
+              {upload.isPending ? "Uploading…" : "Upload an image"}
+            </label>
+            <p className="mt-1.5 text-sm text-muted">JPG, PNG or WebP, up to 4 MB.</p>
+          </div>
+        )}
+        <Field label={isDemo ? "Image link" : "Or paste an image link"} error={error}>
           {(props) => (
             <input
               ref={inputRef}

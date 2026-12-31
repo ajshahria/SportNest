@@ -5,10 +5,10 @@ import { useAuth } from "../components/AuthProvider.jsx";
 import { AuthShell } from "../components/AuthShell.jsx";
 import { Field } from "../components/Field.jsx";
 import { authClient } from "../lib/auth-client.js";
-import { safeRedirect } from "../lib/redirect.js";
+import { DEMO_START, safeRedirect } from "../lib/redirect.js";
 
 export default function Login() {
-  const { user } = useAuth();
+  const { user, isDemo } = useAuth();
   const [searchParams] = useSearchParams();
   const redirect = safeRedirect(searchParams);
   const {
@@ -29,7 +29,7 @@ export default function Login() {
   }
 
   // Runs once the session arrives, and for people who are already logged in.
-  if (user) return <Navigate to={redirect} replace />;
+  if (user) return <Navigate to={isDemo ? DEMO_START : redirect} replace />;
 
   return (
     <AuthShell

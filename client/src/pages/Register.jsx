@@ -5,7 +5,7 @@ import { useAuth } from "../components/AuthProvider.jsx";
 import { AuthShell } from "../components/AuthShell.jsx";
 import { Field } from "../components/Field.jsx";
 import { authClient } from "../lib/auth-client.js";
-import { safeRedirect } from "../lib/redirect.js";
+import { DEMO_START, safeRedirect } from "../lib/redirect.js";
 import { isWebAddress } from "../lib/validate.js";
 
 const passwordRules = {
@@ -18,7 +18,7 @@ const passwordRules = {
 };
 
 export default function Register() {
-  const { user } = useAuth();
+  const { user, isDemo } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirect = safeRedirect(searchParams);
@@ -44,7 +44,7 @@ export default function Register() {
     navigate(loginLink);
   }
 
-  if (user) return <Navigate to={redirect} replace />;
+  if (user) return <Navigate to={isDemo ? DEMO_START : redirect} replace />;
 
   return (
     <AuthShell

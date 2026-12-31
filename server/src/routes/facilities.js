@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { ACTIVE_STATUSES, bookings, facilities } from "../lib/db.js";
+import { visibleTo } from "../lib/demo.js";
 import { HttpError } from "../lib/http-error.js";
 import { dateSchema, facilitySchema, toObjectId } from "../lib/schemas.js";
 import { hasStarted, venueNow } from "../lib/slots.js";
@@ -9,14 +10,17 @@ export const facilitiesRouter = Router();
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-async function findFacility(id) {
-  const facility = await facilities.findOne({ _id: toObjectId(id, "Facility") });
+async function findFacility(id, email) {
+  const facility = await facilities.findOne({
+    _id: toObjectId(id, "Facility"),
+    ...visibleTo(email),
+  });
   if (!facility) throw new HttpError(404, "Facility not found.");
   return facility;
 }
 
 async function findOwnFacility(id, email) {
-  const facility = await findFacility(id);
+  const facility = await findFacility(id, email);
   if (facility.owner_email !== email) {
     throw new HttpError(403, "Only the owner can change this facility.");
   }
@@ -26,7 +30,7 @@ async function findOwnFacility(id, email) {
 // ?search=turf &type=Football,Tennis &featured=true
 facilitiesRouter.get("/", async (req, res) => {
   const { search, type, featured } = req.query;
-  const query = {};
+  const query = visibleTo();
   if (typeof search === "string" && search.trim()) {
     query.name = { $regex: escapeRegex(search.trim()), $options: "i" };
   }
@@ -47,6 +51,7 @@ facilitiesRouter.get("/", async (req, res) => {
 facilitiesRouter.get("/sports", async (req, res) => {
   const sports = await facilities
     .aggregate([
+      { $match: visibleTo() },
       {
         $group: {
           _id: "$facility_type",
@@ -64,17 +69,20 @@ facilitiesRouter.get("/sports", async (req, res) => {
 facilitiesRouter.use(verifyToken);
 
 facilitiesRouter.get("/mine", async (req, res) => {
-  const mine = await facilities.find({ owner_email: req.userEmail }).sort({ _id: -1 }).toArray();
+  const mine = await facilities
+    .find({ owner_email: req.userEmail, ...visibleTo(req.userEmail) })
+    .sort({ _id: -1 })
+    .toArray();
   res.json(mine);
 });
 
 facilitiesRouter.get("/:id", async (req, res) => {
-  res.json(await findFacility(req.params.id));
+  res.json(await findFacility(req.params.id, req.userEmail));
 });
 
 facilitiesRouter.get("/:id/availability", async (req, res) => {
   const date = dateSchema.parse(req.query.date);
-  const facility = await findFacility(req.params.id);
+  const facility = await findFacility(req.params.id, req.userEmail);
   const taken = await bookings.distinct("slots", {
     facility_id: facility._id,
     booking_date: date,
@@ -95,6 +103,7 @@ facilitiesRouter.post("/", async (req, res) => {
     owner_email: req.userEmail,
     booking_count: 0,
     created_at: new Date(),
+    ...req.demo,
   };
   await facilities.insertOne(facility);
   res.status(201).json(facility);

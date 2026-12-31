@@ -8,6 +8,7 @@ export const db = client.db();
 
 export const facilities = db.collection("facilities");
 export const bookings = db.collection("bookings");
+export const demoLimits = db.collection("demo_limits");
 
 /** Bookings that hold their hours: waiting for the owner, or accepted. */
 export const ACTIVE_STATUSES = ["pending", "confirmed"];
@@ -27,6 +28,12 @@ export async function ensureIndexes() {
         partialFilterExpression: { status: { $in: ACTIVE_STATUSES } },
       },
     ),
+    // MongoDB deletes a document once the date in this field has passed. Only demo
+    // data has the field, so nothing else can ever be deleted this way.
+    ...["user", "session", "facilities", "bookings"].map((name) =>
+      db.collection(name).createIndex({ demo_expires_at: 1 }, { expireAfterSeconds: 0 }),
+    ),
+    demoLimits.createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 }),
   ]);
 
   // The first version of that index only covered waiting bookings. It goes last,

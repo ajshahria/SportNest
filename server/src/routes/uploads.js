@@ -10,8 +10,16 @@ const readImage = express.raw({
   limit: "4mb",
 });
 
+// Uploaded files stay on imgbb for good, but a demo account doesn't.
+function refuseDemo(req, res, next) {
+  if (req.demo) {
+    throw new HttpError(403, "Demo accounts can't upload images. Paste an image link instead.");
+  }
+  next();
+}
+
 // Uploads pass through here so the imgbb key never reaches the browser.
-uploadsRouter.post("/", verifyToken, readImage, async (req, res) => {
+uploadsRouter.post("/", verifyToken, refuseDemo, readImage, async (req, res) => {
   if (!config.imgbbKey) {
     throw new HttpError(503, "Image upload isn't set up on this server. Paste an image link instead.");
   }

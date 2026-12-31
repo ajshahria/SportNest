@@ -11,5 +11,8 @@ export function safeRedirect(searchParams) {
   return url.pathname + url.search;
 }
 
+/** Where a demo starts: the owner's side, which is hard to see any other way. */
+export const DEMO_START = "/booking-requests";
+
 export const loginPath = (location) =>
   `/login?redirect=${encodeURIComponent(location.pathname + location.search)}`;
