@@ -1,6 +1,8 @@
+import jwt from "jsonwebtoken";
 import request from "supertest";
 import app from "../src/app.js";
 import { db } from "../src/lib/db.js";
+import { TOKEN_COOKIE } from "../src/middleware/verify-token.js";
 
 export const PASSWORD = "Secret1";
 const ORIGIN = "http://localhost:3000";
@@ -26,6 +28,13 @@ export async function userAgent(email) {
   await logIn(agent, email).expect(200);
   await agent.post("/api/jwt").expect(200);
   return agent;
+}
+
+/** Like userAgent, but skips the slow password steps: only the API token is real. */
+export async function tokenAgent(email) {
+  await db.collection("user").insertOne({ email, name: "Test Player" });
+  const token = jwt.sign({ email }, process.env.JWT_SECRET, { expiresIn: "1h" });
+  return request.agent(app).set("Cookie", `${TOKEN_COOKIE}=${token}`);
 }
 
 // Empties collections but keeps their indexes.

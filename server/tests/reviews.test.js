@@ -2,7 +2,7 @@ import { ObjectId } from "mongodb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bookings, db, reviews } from "../src/lib/db.js";
 import { venueNow } from "../src/lib/slots.js";
-import { app, clearDatabase, request, userAgent } from "./helpers.js";
+import { app, clearDatabase, request, tokenAgent } from "./helpers.js";
 import { dayFromNow, facilityInput } from "./fixtures.js";
 
 let owner;
@@ -11,8 +11,8 @@ let facility;
 
 beforeEach(async () => {
   await clearDatabase();
-  owner = await userAgent("owner@test.dev");
-  player = await userAgent("player@test.dev");
+  owner = await tokenAgent("owner@test.dev");
+  player = await tokenAgent("player@test.dev");
   facility = (await owner.post("/api/facilities").send(facilityInput())).body;
 });
 
@@ -34,7 +34,7 @@ const review = (agent, booking_id, input = {}) =>
 
 /** A new player who has played here and left a rating. */
 async function reviewer(email, rating) {
-  const agent = await userAgent(email);
+  const agent = await tokenAgent(email);
   // Each on a day of their own, so the bookings don't clash.
   const date = dayFromNow(-2 - (await bookings.countDocuments()));
   const { body } = await review(agent, await played(agent, { booking_date: date }), { rating });
@@ -70,7 +70,7 @@ describe("leaving a review", () => {
   });
 
   it("is refused for someone else's booking", async () => {
-    const other = await userAgent("other@test.dev");
+    const other = await tokenAgent("other@test.dev");
     await review(other, await played()).expect(404);
   });
 
@@ -179,10 +179,9 @@ describe("changing a review", () => {
 
 describe("a facility's reviews", () => {
   it("come newest first, with first names only", async () => {
-    await db.collection("user").updateOne(
-      { email: "player@test.dev" },
-      { $set: { name: "  Nadia Rahman Khan" } },
-    );
+    await db
+      .collection("user")
+      .updateOne({ email: "player@test.dev" }, { $set: { name: "  Nadia Rahman Khan" } });
     await review(player, await played()).expect(201);
     await reviewer("second@test.dev", 5);
     const body = await listed();
@@ -190,11 +189,14 @@ describe("a facility's reviews", () => {
     expect(Object.keys(body[0]).sort()).toEqual(["_id", "comment", "created_at", "name", "rating"]);
   });
 
-  it.each([null, "player@test.dev"])("don't fall back to an email when the name is %s", async (name) => {
-    await review(player, await played()).expect(201);
-    await db.collection("user").updateOne({ email: "player@test.dev" }, { $set: { name } });
-    expect((await listed())[0].name).toBe("A player");
-  });
+  it.each([null, "player@test.dev"])(
+    "don't fall back to an email when the name is %s",
+    async (name) => {
+      await review(player, await played()).expect(201);
+      await db.collection("user").updateOne({ email: "player@test.dev" }, { $set: { name } });
+      expect((await listed())[0].name).toBe("A player");
+    },
+  );
 
   it("need a login, like the rest of the details", async () => {
     await request(app).get(`/api/facilities/${facility._id}/reviews`).expect(401);
@@ -268,14 +270,17 @@ describe("the average", () => {
 
   it("belongs to each facility on its own", async () => {
     await reviewer("p1@test.dev", 5);
-    await owner.post("/api/facilities").send(facilityInput({ name: "Other" })).expect(201);
+    await owner
+      .post("/api/facilities")
+      .send(facilityInput({ name: "Other" }))
+      .expect(201);
     expect(await publicCard()).toMatchObject({ name: "Other", review_count: 0 });
   });
 
   it("stays right when reviews are added, edited and deleted together", async () => {
     const editing = await reviewer("edits@test.dev", 1);
     const deleting = await reviewer("deletes@test.dev", 1);
-    const adding = await Promise.all(["a@test.dev", "b@test.dev", "c@test.dev"].map(userAgent));
+    const adding = await Promise.all(["a@test.dev", "b@test.dev", "c@test.dev"].map(tokenAgent));
     const games = [];
     for (const [i, agent] of adding.entries()) {
       games.push(await played(agent, { booking_date: dayFromNow(-20 - i) }));
