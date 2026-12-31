@@ -43,6 +43,16 @@ export const useReceivedBookings = () =>
     staleTime: 0,
   });
 
+export const useReviews = (facilityId) =>
+  useQuery({
+    queryKey: [PRIVATE, "facility", facilityId, "reviews"],
+    queryFn: () => api(`/facilities/${facilityId}/reviews`),
+  });
+
+/** My finished games that can be reviewed, each with the review I left there or null. */
+export const useMyReviews = () =>
+  useQuery({ queryKey: [PRIVATE, "my-reviews"], queryFn: () => api("/reviews/mine") });
+
 // Any change can affect lists, counts and free hours, so everything refetches.
 const refreshAll = () => queryClient.invalidateQueries();
 
@@ -78,6 +88,22 @@ export const useCancelBooking = () =>
 export const useAnswerBooking = () =>
   useMutation({
     mutationFn: ({ id, decision }) => api(`/bookings/${id}/${decision}`, { method: "PATCH" }),
+    onSettled: refreshAll,
+  });
+
+/** Edits the review with this `id`, or adds one for `booking_id`. */
+export const useSaveReview = () =>
+  useMutation({
+    mutationFn: ({ id, booking_id, rating, comment }) =>
+      id
+        ? api(`/reviews/${id}`, { method: "PUT", json: { rating, comment } })
+        : api("/reviews", { method: "POST", json: { booking_id, rating, comment } }),
+    onSettled: refreshAll,
+  });
+
+export const useDeleteReview = () =>
+  useMutation({
+    mutationFn: (id) => api(`/reviews/${id}`, { method: "DELETE" }),
     onSettled: refreshAll,
   });
 

@@ -46,6 +46,12 @@ export default function Privacy() {
               enter. Anyone can see these on the site. People who are logged in can also see your
               email address on the facility's page, so they can contact you.
             </li>
+            <li>
+              <strong className="text-ink">Your reviews:</strong> your star rating, your comment and
+              when you wrote it. People who are logged in can see these on the facility's page, next
+              to your first name only. We never show your email address with a review. Anyone can
+              see a facility's average rating and how many reviews it has.
+            </li>
           </ul>
         </Section>
 
@@ -109,7 +115,8 @@ export default function Privacy() {
             <Link to="/manage-facilities" className={link}>
               Manage My Facilities
             </Link>
-            . You can cancel an upcoming booking, and edit or delete a facility. We keep your
+            . You can cancel an upcoming booking, edit or delete a facility, and edit or delete a
+            review next to its booking. If a facility is deleted, its reviews go too. We keep your
             account and booking history until you ask us to delete them.
           </p>
           <p>

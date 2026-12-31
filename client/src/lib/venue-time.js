@@ -11,6 +11,15 @@ export function venueNow() {
   return { date, time };
 }
 
+/** The day something happened, on the venues' calendar: "31 Jan 2026" */
+export const formatDay = (timestamp) =>
+  new Date(timestamp).toLocaleDateString("en-GB", {
+    timeZone: "Asia/Dhaka",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
 export function hasStarted(date, start) {
   const now = venueNow();
   return date < now.date || (date === now.date && start <= now.time);

@@ -3,8 +3,10 @@ import { Link, useParams } from "react-router";
 import { BookingForm } from "../components/BookingForm.jsx";
 import { FacilityImage } from "../components/FacilityImage.jsx";
 import { LoadError, Message } from "../components/Message.jsx";
+import { ReviewList } from "../components/ReviewList.jsx";
 import { Spinner } from "../components/Spinner.jsx";
 import { SportTag } from "../components/SportTag.jsx";
+import { Rating, RatingIcon } from "../components/Stars.jsx";
 import { formatHour, formatPrice } from "../lib/format.js";
 import { useFacility } from "../lib/queries.js";
 
@@ -34,6 +36,12 @@ export default function FacilityDetails() {
       <h1 className="heading mt-3 wrap-anywhere">{facility.name}</h1>
       <p className="mt-2 flex items-center gap-2 text-lg text-muted">
         <MapPin size={19} className="shrink-0" aria-hidden="true" /> {facility.location}
+      </p>
+      <p className="mt-1 flex items-center gap-2 text-lg text-muted">
+        <RatingIcon facility={facility} size={19} />
+        <span>
+          <Rating facility={facility} />
+        </span>
       </p>
 
       <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1.45fr_1fr]">
@@ -70,6 +78,8 @@ export default function FacilityDetails() {
         </div>
         <BookingForm facility={facility} />
       </div>
+      {/* Below both columns, so on a phone the booking form comes before a long list. */}
+      <ReviewList facilityId={facility._id} />
     </div>
   );
 }

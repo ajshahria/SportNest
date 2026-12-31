@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { formatPrice } from "../lib/format.js";
 import { FacilityImage } from "./FacilityImage.jsx";
 import { SportTag } from "./SportTag.jsx";
+import { Rating, RatingIcon } from "./Stars.jsx";
 
 export function FacilityCard({ facility }) {
   const { _id, name, facility_type, image, location, price_per_hour, capacity } = facility;
@@ -28,6 +29,12 @@ export function FacilityCard({ facility }) {
           </li>
           <li className="flex items-center gap-2">
             <Users size={16} className="shrink-0" aria-hidden="true" /> Up to {capacity} people
+          </li>
+          <li className="flex items-center gap-2">
+            <RatingIcon facility={facility} size={16} />
+            <span>
+              <Rating facility={facility} />
+            </span>
           </li>
         </ul>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">

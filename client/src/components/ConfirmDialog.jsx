@@ -1,12 +1,16 @@
 import { useEffect, useRef } from "react";
 
-/** Render it to open it. The native dialog handles focus and the Escape key. */
+/**
+ * Render it to open it. The native dialog handles focus and the Escape key.
+ * With `form`, the id of a form in `children`, the confirm button submits that form.
+ */
 export function ConfirmDialog({
   title,
   children,
   confirmLabel,
   cancelLabel,
   busy,
+  form,
   onConfirm,
   onClose,
 }) {
@@ -31,7 +35,13 @@ export function ConfirmDialog({
         <button type="button" className="btn btn-outline" onClick={() => dialog.current.close()}>
           {cancelLabel}
         </button>
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={onConfirm}>
+        <button
+          type={form ? "submit" : "button"}
+          form={form}
+          className="btn btn-primary"
+          disabled={busy}
+          onClick={onConfirm}
+        >
           {confirmLabel}
         </button>
       </div>

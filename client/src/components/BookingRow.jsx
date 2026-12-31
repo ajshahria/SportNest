@@ -19,8 +19,8 @@ export function BookingList({ title, bookings, children }) {
   );
 }
 
-/** `info` goes under the facility's name, `children` are the buttons. */
-export function BookingRow({ booking, info, children }) {
+/** `info` goes under the facility's name, `note` under the details, `children` are the buttons. */
+export function BookingRow({ booking, info, note, children }) {
   const details = [
     ["Date", formatDate(booking.booking_date)],
     ["Time slot", formatTimeSlot(booking.time_slot)],
@@ -51,6 +51,7 @@ export function BookingRow({ booking, info, children }) {
             </div>
           ))}
         </dl>
+        {note && <div className="mt-3">{note}</div>}
       </div>
       {children && (
         <div className="flex flex-wrap gap-3 sm:col-start-2 lg:col-start-3">{children}</div>

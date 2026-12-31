@@ -11,6 +11,7 @@ import { bookingsRouter } from "./routes/bookings.js";
 import { demoRouter } from "./routes/demo.js";
 import { facilitiesRouter } from "./routes/facilities.js";
 import { jwtRouter } from "./routes/jwt.js";
+import { reviewsRouter } from "./routes/reviews.js";
 import { uploadsRouter } from "./routes/uploads.js";
 
 await ensureIndexes();
@@ -31,6 +32,7 @@ app.use("/api/jwt", jwtRouter);
 app.use("/api/demo", demoRouter);
 app.use("/api/facilities", facilitiesRouter);
 app.use("/api/bookings", bookingsRouter);
+app.use("/api/reviews", reviewsRouter);
 app.use("/api/uploads", uploadsRouter);
 
 app.use(notFound);
