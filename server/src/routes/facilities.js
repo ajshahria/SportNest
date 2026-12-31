@@ -1,0 +1,132 @@
+import { Router } from "express";
+import { bookings, facilities } from "../lib/db.js";
+import { HttpError } from "../lib/http-error.js";
+import { dateSchema, facilitySchema, toObjectId } from "../lib/schemas.js";
+import { hasStarted, venueNow } from "../lib/slots.js";
+import { verifyToken } from "../middleware/verify-token.js";
+
+export const facilitiesRouter = Router();
+
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+async function findFacility(id) {
+  const facility = await facilities.findOne({ _id: toObjectId(id, "Facility") });
+  if (!facility) throw new HttpError(404, "Facility not found.");
+  return facility;
+}
+
+async function findOwnFacility(id, email) {
+  const facility = await findFacility(id);
+  if (facility.owner_email !== email) {
+    throw new HttpError(403, "Only the owner can change this facility.");
+  }
+  return facility;
+}
+
+// ?search=turf &type=Football,Tennis &featured=true
+facilitiesRouter.get("/", async (req, res) => {
+  const { search, type, featured } = req.query;
+  const query = {};
+  if (typeof search === "string" && search.trim()) {
+    query.name = { $regex: escapeRegex(search.trim()), $options: "i" };
+  }
+  if (typeof type === "string" && type) {
+    query.facility_type = { $in: type.split(",") };
+  }
+
+  // This list is public, so it leaves the owners' email addresses out.
+  const cursor = facilities.find(query, { projection: { owner_email: 0 } });
+  if (featured === "true") {
+    cursor.sort({ booking_count: -1, _id: 1 }).limit(6);
+  } else {
+    cursor.sort({ _id: -1 });
+  }
+  res.json(await cursor.toArray());
+});
+
+facilitiesRouter.get("/sports", async (req, res) => {
+  const sports = await facilities
+    .aggregate([
+      {
+        $group: {
+          _id: "$facility_type",
+          count: { $sum: 1 },
+          from_price: { $min: "$price_per_hour" },
+        },
+      },
+      { $project: { _id: 0, type: "$_id", count: 1, from_price: 1 } },
+    ])
+    .toArray();
+  res.json(sports);
+});
+
+// Everything below is private.
+facilitiesRouter.use(verifyToken);
+
+facilitiesRouter.get("/mine", async (req, res) => {
+  const mine = await facilities.find({ owner_email: req.userEmail }).sort({ _id: -1 }).toArray();
+  res.json(mine);
+});
+
+facilitiesRouter.get("/:id", async (req, res) => {
+  res.json(await findFacility(req.params.id));
+});
+
+facilitiesRouter.get("/:id/availability", async (req, res) => {
+  const date = dateSchema.parse(req.query.date);
+  const facility = await findFacility(req.params.id);
+  const taken = await bookings.distinct("slots", {
+    facility_id: facility._id,
+    booking_date: date,
+    status: "pending",
+  });
+
+  res.json(
+    facility.available_slots.map((start) => {
+      if (hasStarted(date, start)) return { start, status: "past" };
+      return { start, status: taken.includes(start) ? "booked" : "free" };
+    }),
+  );
+});
+
+facilitiesRouter.post("/", async (req, res) => {
+  const facility = {
+    ...facilitySchema.parse(req.body),
+    owner_email: req.userEmail,
+    booking_count: 0,
+    created_at: new Date(),
+  };
+  await facilities.insertOne(facility);
+  res.status(201).json(facility);
+});
+
+facilitiesRouter.put("/:id", async (req, res) => {
+  const changes = facilitySchema.parse(req.body);
+  const { _id } = await findOwnFacility(req.params.id, req.userEmail);
+  const updated = await facilities.findOneAndUpdate(
+    { _id },
+    { $set: changes },
+    { returnDocument: "after" },
+  );
+  res.json(updated);
+});
+
+facilitiesRouter.delete("/:id", async (req, res) => {
+  const { _id } = await findOwnFacility(req.params.id, req.userEmail);
+  await facilities.deleteOne({ _id });
+
+  // Nobody should turn up to a venue that is gone.
+  const now = venueNow();
+  await bookings.updateMany(
+    {
+      facility_id: _id,
+      status: "pending",
+      $or: [
+        { booking_date: { $gt: now.date } },
+        { booking_date: now.date, "slots.0": { $gt: now.time } },
+      ],
+    },
+    { $set: { status: "cancelled" } },
+  );
+  res.json({ ok: true });
+});

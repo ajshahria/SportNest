@@ -9,6 +9,9 @@ export function errorHandler(err, req, res, next) {
   if (err instanceof ZodError) {
     return res.status(400).json({ message: err.issues[0].message });
   }
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ message: "That file is too large. The limit is 4 MB." });
+  }
   // HttpError, plus body-parser errors such as malformed JSON
   if (err.status && err.status < 500) {
     return res.status(err.status).json({ message: err.message });
