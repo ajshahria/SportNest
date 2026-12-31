@@ -23,8 +23,8 @@ export default function FacilityDetails() {
 
   const facts = [
     ["Price per hour", formatPrice(facility.price_per_hour)],
-    ["Capacity", `${facility.capacity} people`],
-    ["Active bookings", facility.booking_count],
+    ["People, at most", facility.capacity],
+    ["Bookings", facility.booking_count],
   ];
 
   return (

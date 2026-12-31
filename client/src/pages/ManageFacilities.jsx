@@ -75,7 +75,7 @@ export default function ManageFacilities() {
                 <p className="mt-1 text-muted">
                   {formatPrice(facility.price_per_hour)} / hour,{" "}
                   {plural(facility.available_slots.length, "slot")} a day,{" "}
-                  {plural(facility.booking_count, "active booking")}
+                  {plural(facility.booking_count, "booking")}
                 </p>
               </div>
               <div className="flex gap-3 sm:col-start-2 lg:col-start-3">

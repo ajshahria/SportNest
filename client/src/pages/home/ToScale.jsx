@@ -21,7 +21,7 @@ export function ToScale() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.5, delay: (i % 3) * 0.08 }}
-            style={{ width: `max(8.5rem, calc(var(--metre) * ${sport.size[0]}))` }}
+            style={{ width: `max(11rem, calc(var(--metre) * ${sport.size[0]}))` }}
           >
             <Link to={`/facilities?type=${sport.type}`} className="group block">
               <svg

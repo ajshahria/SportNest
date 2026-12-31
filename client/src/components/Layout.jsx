@@ -18,7 +18,10 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
-      <ScrollRestoration />
+      {/* Every first load has the key "default", so tell those apart by address. */}
+      <ScrollRestoration
+        getKey={({ key, pathname, search }) => (key === "default" ? pathname + search : key)}
+      />
       <Toaster
         position="top-center"
         offset={76}

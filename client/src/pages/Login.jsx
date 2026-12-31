@@ -20,7 +20,7 @@ export default function Login() {
   async function onSubmit(credentials) {
     const { error } = await authClient.signIn.email(credentials);
     if (!error) {
-      toast.success("Welcome back.");
+      toast.success("You're logged in.");
     } else if (error.status === 401) {
       toast.error("That email and password don't match. Check both and try again.");
     } else {

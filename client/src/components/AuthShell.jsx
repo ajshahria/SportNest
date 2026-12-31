@@ -4,7 +4,7 @@ import { GoogleButton } from "./GoogleButton.jsx";
 
 /** Shared frame of the login and register pages. */
 export function AuthShell({ title, intro, sport, redirect, children, footer }) {
-  const { type, surface } = sportByType(sport);
+  const court = sportByType(sport);
   return (
     <div className="shell grid items-stretch gap-10 py-10 lg:grid-cols-2 lg:gap-16 lg:py-16">
       <div className="mx-auto w-full max-w-md lg:py-6">
@@ -18,15 +18,15 @@ export function AuthShell({ title, intro, sport, redirect, children, footer }) {
         <p className="mt-6 text-muted">{footer}</p>
       </div>
       <div
-        className="hidden place-items-center overflow-hidden rounded lg:grid"
-        style={{ backgroundColor: surface }}
+        className="relative hidden overflow-hidden rounded lg:block"
+        style={{ backgroundColor: court.surface }}
       >
         {/* Turned upright so the court fills the tall panel. */}
         <CourtPlan
-          sport={sportByType(type)}
+          sport={court}
           draw
           lineWidth={0.005}
-          className="w-[42rem] max-w-none rotate-90"
+          className="absolute top-1/2 left-1/2 w-[40rem] max-w-none -translate-1/2 rotate-90"
         />
       </div>
     </div>
