@@ -114,7 +114,7 @@ export default function ManageFacilities() {
           onConfirm={handleDelete}
           onClose={() => setDeleting(null)}
         >
-          This can't be undone. Any upcoming bookings will be cancelled.
+          This can't be undone. Any upcoming bookings will be cancelled, and its reviews deleted.
         </ConfirmDialog>
       )}
     </div>

@@ -4,12 +4,15 @@ import { toast } from "sonner";
 import { BookingList, BookingRow, isUpcoming } from "../components/BookingRow.jsx";
 import { ConfirmDialog } from "../components/ConfirmDialog.jsx";
 import { LoadError, Message } from "../components/Message.jsx";
+import { ReviewActions } from "../components/ReviewActions.jsx";
 import { Spinner } from "../components/Spinner.jsx";
+import { Stars } from "../components/Stars.jsx";
 import { formatDate, formatTimeSlot } from "../lib/format.js";
-import { useCancelBooking, useMyBookings } from "../lib/queries.js";
+import { useCancelBooking, useMyBookings, useMyReviews } from "../lib/queries.js";
 
 export default function MyBookings() {
   const { data, isPending, error, refetch } = useMyBookings();
+  const reviews = useMyReviews();
   const [cancelling, setCancelling] = useState(null);
   const cancelBooking = useCancelBooking();
 
@@ -30,7 +33,8 @@ export default function MyBookings() {
       <title>My bookings | SportNest</title>
       <h1 className="heading">My bookings</h1>
       <p className="mt-3 mb-10 text-lg text-muted">
-        Your hours are held while a booking is pending. You can cancel any time before the start.
+        Your hours are held while a booking is pending. You can cancel any time before the start,
+        and leave a review once you've played.
       </p>
 
       {isPending ? (
@@ -66,9 +70,14 @@ export default function MyBookings() {
           </BookingList>
           <BookingList title="Past, declined and cancelled" bookings={earlier}>
             {(booking) => (
-              <BookingRow key={booking._id} booking={booking} info={booking.facility_location} />
+              <EarlierBooking
+                key={booking._id}
+                booking={booking}
+                game={reviews.data?.find((game) => game.booking_id === booking._id)}
+              />
             )}
           </BookingList>
+          {reviews.error && <LoadError error={reviews.error} onRetry={reviews.refetch} />}
         </div>
       )}
 
@@ -86,5 +95,29 @@ export default function MyBookings() {
         </ConfirmDialog>
       )}
     </div>
+  );
+}
+
+/** The API lists a `game` for each booking that can be reviewed, so others get no buttons. */
+function EarlierBooking({ booking, game }) {
+  const review = game?.review;
+  return (
+    <BookingRow
+      booking={booking}
+      info={booking.facility_location}
+      note={
+        review && (
+          <>
+            <p className="flex flex-wrap items-center gap-x-2">
+              <span className="text-sm text-muted">Your review</span>
+              <Stars rating={review.rating} />
+            </p>
+            {review.comment && <p className="mt-1 line-clamp-2 wrap-anywhere">{review.comment}</p>}
+          </>
+        )
+      }
+    >
+      {game && <ReviewActions booking={booking} review={review} />}
+    </BookingRow>
   );
 }
