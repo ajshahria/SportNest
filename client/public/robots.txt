@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sportnest-dhaka.vercel.app/sitemap.xml
