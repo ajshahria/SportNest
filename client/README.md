@@ -3,7 +3,7 @@
 Book football turfs, badminton courts, swimming lanes, tennis courts, basketball courts and cricket nets by the hour.
 
 - **Purpose:** players see which hours are free and book them. Owners list a facility and manage it themselves.
-- **Live URL:** _add your URL after deploying_
+- **Live URL:** https://sportnest-dhaka.vercel.app
 - **Server:** [`../server`](../server)
 
 ## Features
