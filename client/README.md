@@ -36,7 +36,7 @@ server. That keeps the login cookies first-party, so they also work in Safari, a
 ## Deploy to Vercel
 
 1. Deploy the server first and note its address.
-2. In `vercel.json`, replace `YOUR-SERVER.vercel.app` with that address.
+2. In `vercel.json`, replace `sportnest-server-eosin.vercel.app` with that address.
 3. Import the repository in Vercel and set the root directory to `client`. It detects Vite, and no environment variables are needed.
 4. Set `CLIENT_URL` on the server to this site's address and redeploy the server.
 
