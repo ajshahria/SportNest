@@ -12,7 +12,7 @@ const mongo = await MongoMemoryReplSet.create({
 });
 
 process.env.MONGODB_URI = mongo.getUri("sportnest");
-process.env.CLIENT_URL ||= "http://localhost:5173";
+process.env.CLIENT_URL ||= "http://localhost:3000";
 process.env.BETTER_AUTH_SECRET ||= "local-development-only-auth-secret";
 process.env.JWT_SECRET ||= "local-development-only-jwt-secret";
 

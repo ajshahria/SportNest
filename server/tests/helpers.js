@@ -3,7 +3,7 @@ import app from "../src/app.js";
 import { db } from "../src/lib/db.js";
 
 export const PASSWORD = "Secret1";
-const ORIGIN = "http://localhost:5173";
+const ORIGIN = "http://localhost:3000";
 
 export function signUp(email, password = PASSWORD) {
   return request(app)
