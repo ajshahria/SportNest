@@ -72,6 +72,10 @@ and confirmed bookings hold their hours. A booking the owner never answers still
 
 A slot is one hour, stored by its start (`"18:00"`). Dates and times follow Asia/Dhaka.
 
+**Demo accounts:** `POST /api/demo` creates one. Everything it owns carries `demo_expires_at`, which MongoDB TTL
+indexes use to delete it, and its facilities and bookings also carry `demo_user`, which hides them from everyone else.
+Demo accounts can't book real venues or upload images.
+
 ## Deploy to Vercel
 
 1. In MongoDB Atlas, create a database user and allow access from anywhere (`0.0.0.0/0`), because Vercel has no fixed address.

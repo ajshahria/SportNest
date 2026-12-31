@@ -4,6 +4,8 @@ Book football turfs, badminton courts, swimming lanes, tennis courts, basketball
 
 **Live site:** https://sportnest-dhaka.vercel.app
 
+**Try it without signing up:** click **Try the demo** on the home or login page. You get a private account with sample facilities and booking requests to accept or decline. Only you can see it, and it is deleted after 24 hours.
+
 ![SportNest home page](docs/home.png)
 
 ## Purpose
