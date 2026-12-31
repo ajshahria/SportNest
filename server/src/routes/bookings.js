@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { ACTIVE_STATUSES, bookings, facilities } from "../lib/db.js";
+import { visibleTo } from "../lib/demo.js";
 import { HttpError } from "../lib/http-error.js";
 import { bookingSchema, toObjectId } from "../lib/schemas.js";
 import { hasStarted, slotsFrom, timeRange } from "../lib/slots.js";
@@ -12,7 +13,7 @@ bookingsRouter.use(verifyToken);
 
 bookingsRouter.get("/", async (req, res) => {
   const mine = await bookings
-    .find({ user_email: req.userEmail })
+    .find({ user_email: req.userEmail, ...visibleTo(req.userEmail) })
     .sort({ booking_date: -1, time_slot: -1 })
     .toArray();
   res.json(mine);
@@ -21,7 +22,10 @@ bookingsRouter.get("/", async (req, res) => {
 // Bookings at the facilities I own, with the name of whoever booked.
 bookingsRouter.get("/received", async (req, res) => {
   const mine = await facilities
-    .find({ owner_email: req.userEmail }, { projection: { _id: 1 } })
+    .find(
+      { owner_email: req.userEmail, ...visibleTo(req.userEmail) },
+      { projection: { _id: 1 } },
+    )
     .toArray();
   const received = await bookings
     .aggregate([
@@ -36,7 +40,12 @@ bookingsRouter.get("/received", async (req, res) => {
           as: "player",
         },
       },
-      { $set: { user_name: { $ifNull: [{ $first: "$player.name" }, "$user_email"] } } },
+      // Made-up players in demo bookings have no account, so their name is stored.
+      {
+        $set: {
+          user_name: { $ifNull: ["$user_name", { $first: "$player.name" }, "$user_email"] },
+        },
+      },
       { $unset: "player" },
     ])
     .toArray();
@@ -46,8 +55,14 @@ bookingsRouter.get("/received", async (req, res) => {
 bookingsRouter.post("/", async (req, res) => {
   const { facility_id, booking_date, start, hours } = bookingSchema.parse(req.body);
 
-  const facility = await facilities.findOne({ _id: toObjectId(facility_id, "Facility") });
+  const facility = await facilities.findOne({
+    _id: toObjectId(facility_id, "Facility"),
+    ...visibleTo(req.userEmail),
+  });
   if (!facility) throw new HttpError(404, "Facility not found.");
+  if (req.demo && !facility.demo_user) {
+    throw new HttpError(403, "Demo accounts can't book real venues. Book your demo facility instead.");
+  }
   if (hasStarted(booking_date, start)) {
     throw new HttpError(400, "That time has already passed. Pick a later one.");
   }
@@ -71,6 +86,7 @@ bookingsRouter.post("/", async (req, res) => {
     total_price: facility.price_per_hour * hours,
     status: "pending",
     created_at: new Date(),
+    ...req.demo,
   };
 
   try {
@@ -85,7 +101,11 @@ bookingsRouter.post("/", async (req, res) => {
 });
 
 bookingsRouter.patch("/:id/cancel", async (req, res) => {
-  const mine = { _id: toObjectId(req.params.id, "Booking"), user_email: req.userEmail };
+  const mine = {
+    _id: toObjectId(req.params.id, "Booking"),
+    user_email: req.userEmail,
+    ...visibleTo(req.userEmail),
+  };
   const booking = await bookings.findOne(mine);
   if (!booking) throw new HttpError(404, "Booking not found.");
   if (hasStarted(booking.booking_date, booking.slots[0])) {
@@ -109,7 +129,12 @@ const answer = (status) => async (req, res) => {
   const _id = toObjectId(req.params.id, "Booking");
   const booking = await bookings.findOne({ _id });
   const isMine =
-    booking && (await facilities.findOne({ _id: booking.facility_id, owner_email: req.userEmail }));
+    booking &&
+    (await facilities.findOne({
+      _id: booking.facility_id,
+      owner_email: req.userEmail,
+      ...visibleTo(req.userEmail),
+    }));
   if (!isMine) throw new HttpError(404, "Booking not found.");
   if (hasStarted(booking.booking_date, booking.slots[0])) {
     throw new HttpError(400, "This booking has already started, so it can't be changed.");
