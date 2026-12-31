@@ -21,7 +21,7 @@ export async function limitDemos(req) {
   // Vercel sets this header to the visitor's address. The last entry is its own.
   const forwarded = req.get("x-vercel-forwarded-for")?.split(",").at(-1).trim().slice(0, 45);
   if ((await countUp(`address ${forwarded || req.ip}`)) > PER_ADDRESS) {
-    throw new HttpError(429, "You've started a lot of demos. Try again in an hour.");
+    throw new HttpError(429, "Too many demos were started from your network. Try again in an hour.");
   }
   // Addresses can be shared or faked, so there is a cap for everyone together too.
   if ((await countUp("all")) > IN_TOTAL) {

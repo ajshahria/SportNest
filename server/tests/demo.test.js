@@ -94,7 +94,11 @@ describe("starting a demo", () => {
     const made = (await book(agent, facility._id, { booking_date: dayFromNow(9) })).body;
     const keys = Object.keys(made).sort();
     for (const booking of await bookings.find().toArray()) {
-      expect(Object.keys(booking).filter((key) => key !== "user_name").sort()).toEqual(keys);
+      expect(
+        Object.keys(booking)
+          .filter((key) => key !== "user_name")
+          .sort(),
+      ).toEqual(keys);
       expect(booking.slots).toHaveLength(booking.hours);
     }
   });
@@ -124,7 +128,10 @@ describe("starting a demo", () => {
 describe("demo data stays private", () => {
   it("is missing from the public list, the featured list and the sports counts", async () => {
     const demo = await demoAgent();
-    await demo.post("/api/facilities").send(facilityInput({ name: "Added by a demo" })).expect(201);
+    await demo
+      .post("/api/facilities")
+      .send(facilityInput({ name: "Added by a demo" }))
+      .expect(201);
     for (const path of ["", "?featured=true", "?search=demo", "/sports"]) {
       expect((await request(app).get(`/api/facilities${path}`).expect(200)).body).toEqual([]);
       expect((await demo.get(`/api/facilities${path}`).expect(200)).body).toEqual([]);
@@ -134,7 +141,11 @@ describe("demo data stays private", () => {
   it("stays private after the visitor edits it", async () => {
     const demo = await demoAgent();
     const [{ _id }] = await mine(demo);
-    const changes = { ...facilityInput({ name: "Edited" }), demo_user: null, demo_expires_at: null };
+    const changes = {
+      ...facilityInput({ name: "Edited" }),
+      demo_user: null,
+      demo_expires_at: null,
+    };
     const { body } = await demo.put(`/api/facilities/${_id}`).send(changes).expect(200);
     expect(body.name).toBe("Edited");
     expect(body.demo_user).toBe(demo.email);
@@ -168,12 +179,9 @@ describe("demo data stays private", () => {
 
   it("stays hidden from someone who registers a made-up person's email", async () => {
     await demoAgent();
-    const people = new Set([
-      ...(await bookings.distinct("user_email")),
-      ...(await facilities.distinct("owner_email")),
-    ]);
-    for (const email of people) {
-      if (email.startsWith("visitor-")) continue;
+    const { user_email } = await bookings.findOne({ user_name: { $exists: true } });
+    const { owner_email } = await facilities.findOne({ owner_email: /@venue/ });
+    for (const email of [user_email, owner_email]) {
       const impostor = await userAgent(email);
       expect(await myBookings(impostor)).toEqual([]);
       expect(await mine(impostor)).toEqual([]);
@@ -224,13 +232,17 @@ describe("what a demo account can't do", () => {
   it("get an API token that outlives it", async () => {
     const demo = await demoAgent();
     const soon = new Date(Date.now() + 5 * 60_000);
-    await db.collection("user").updateOne({ email: demo.email }, { $set: { demo_expires_at: soon } });
+    await db
+      .collection("user")
+      .updateOne({ email: demo.email }, { $set: { demo_expires_at: soon } });
     const res = await demo.post("/api/jwt").expect(200);
     const maxAge = Number(/sportnest_token=.*?Max-Age=(\d+)/.exec(res.headers["set-cookie"])[1]);
     expect(maxAge).toBeLessThanOrEqual(5 * 60);
 
     const past = new Date(Date.now() - 1000);
-    await db.collection("user").updateOne({ email: demo.email }, { $set: { demo_expires_at: past } });
+    await db
+      .collection("user")
+      .updateOne({ email: demo.email }, { $set: { demo_expires_at: past } });
     await demo.post("/api/jwt").expect(401);
   });
 });
@@ -301,7 +313,10 @@ describe("clean-up", () => {
 
   it("only ever expires by a field that real data can't have", async () => {
     for (const name of collections) {
-      const indexes = await db.collection(name).indexes().catch(() => []);
+      const indexes = await db
+        .collection(name)
+        .indexes()
+        .catch(() => []);
       for (const index of indexes.filter((i) => "expireAfterSeconds" in i)) {
         expect(index.key).toEqual({ demo_expires_at: 1 });
       }

@@ -22,10 +22,7 @@ bookingsRouter.get("/", async (req, res) => {
 // Bookings at the facilities I own, with the name of whoever booked.
 bookingsRouter.get("/received", async (req, res) => {
   const mine = await facilities
-    .find(
-      { owner_email: req.userEmail, ...visibleTo(req.userEmail) },
-      { projection: { _id: 1 } },
-    )
+    .find({ owner_email: req.userEmail, ...visibleTo(req.userEmail) }, { projection: { _id: 1 } })
     .toArray();
   const received = await bookings
     .aggregate([
@@ -61,7 +58,10 @@ bookingsRouter.post("/", async (req, res) => {
   });
   if (!facility) throw new HttpError(404, "Facility not found.");
   if (req.demo && !facility.demo_user) {
-    throw new HttpError(403, "Demo accounts can't book real venues. Book your demo facility instead.");
+    throw new HttpError(
+      403,
+      "Demo accounts can't book real venues. Book your demo facility instead.",
+    );
   }
   if (hasStarted(booking_date, start)) {
     throw new HttpError(400, "That time has already passed. Pick a later one.");

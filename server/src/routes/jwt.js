@@ -24,18 +24,17 @@ jwtRouter.post("/", async (req, res) => {
   });
   if (!session) throw new HttpError(401, "Log in to continue.");
 
-  // Real accounts have no `demo_expires_at`, so it is left out of their token.
   const { email, demo_expires_at } = session.user;
+  const claims = { email };
   let expiresIn = ONE_HOUR;
   if (demo_expires_at) {
     // The token must not outlive the demo account.
     expiresIn = Math.min(ONE_HOUR, Math.floor((demo_expires_at - Date.now()) / 1000));
     if (expiresIn <= 0) throw new HttpError(401, "This demo has ended. Start a new one.");
+    claims.demo_expires_at = demo_expires_at;
   }
 
-  const token = jwt.sign(demo_expires_at ? { email, demo_expires_at } : { email }, config.jwtSecret, {
-    expiresIn,
-  });
+  const token = jwt.sign(claims, config.jwtSecret, { expiresIn });
   res
     .cookie(TOKEN_COOKIE, token, { ...cookieOptions, maxAge: expiresIn * 1000 })
     .json({ ok: true });

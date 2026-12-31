@@ -17,7 +17,7 @@ export const demoAccounts = () => ({
       const demo_expires_at = new Date(Date.now() + DEMO_HOURS * 60 * 60 * 1000);
       const user = await internalAdapter.createUser({
         name: "Demo Visitor",
-        email: `visitor-${randomUUID()}@demo.sportnest.example`,
+        email: `visitor-${randomUUID().slice(-12)}@demo.sportnest.example`,
         emailVerified: false,
         demo_expires_at,
       });
