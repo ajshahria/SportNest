@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { config } from "../config.js";
 import { client, db } from "./db.js";
+import { demoAccounts } from "./demo-plugin.js";
 
 const { clientId, clientSecret } = config.google;
 
@@ -20,6 +21,7 @@ export const auth = betterAuth({
   },
   socialProviders:
     clientId && clientSecret ? { google: { clientId, clientSecret } } : {},
+  plugins: [demoAccounts()],
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== "/sign-up/email") return;

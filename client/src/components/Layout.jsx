@@ -1,5 +1,6 @@
 import { Outlet, ScrollRestoration, useNavigation } from "react-router";
 import { Toaster } from "sonner";
+import { DemoBanner } from "./DemoBanner.jsx";
 import { Footer } from "./Footer.jsx";
 import { Header } from "./Header.jsx";
 
@@ -14,6 +15,7 @@ export function Layout() {
         Skip to content
       </a>
       <Header />
+      <DemoBanner />
       <main id="main" tabIndex={-1} aria-busy={isNavigating} className="flex-1 outline-none">
         <Outlet />
       </main>

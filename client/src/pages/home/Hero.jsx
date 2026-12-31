@@ -1,11 +1,16 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../../components/AuthProvider.jsx";
 import { CourtPlan } from "../../components/CourtPlan.jsx";
+import { DemoButton } from "../../components/DemoButton.jsx";
 import { formatPrice, plural } from "../../lib/format.js";
 import { useSportStats } from "../../lib/queries.js";
+import { DEMO_START } from "../../lib/redirect.js";
 import { SPORTS } from "../../lib/sports.js";
 
 export function Hero() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [sport, setSport] = useState(SPORTS[0]);
   const { data: stats } = useSportStats();
   const stat = stats?.find(({ type }) => type === sport.type);
@@ -31,6 +36,12 @@ export function Hero() {
             >
               Explore Facilities
             </Link>
+            {!user && (
+              <DemoButton
+                className="min-h-13 border border-white px-7 text-base hover:bg-white hover:text-[#15211b] focus-visible:outline-white"
+                onStarted={() => navigate(DEMO_START)}
+              />
+            )}
             <p className="min-h-6 font-medium" aria-live="polite">
               {stat && (
                 <Link
